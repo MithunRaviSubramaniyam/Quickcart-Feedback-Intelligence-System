@@ -1,0 +1,6 @@
+{
+  "name": "QuickCart Feedback Intelligence System",
+  "description": "An enterprise feedback analysis suite featuring SQLite and Prisma, robust alerting logs, full change audit tracking, and automated manual overrides.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,67 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Feedback {
+  id                String           @id @default(uuid())
+  original_id       String?
+  timestamp         String           // Standardized ISO 8601 or "unknown"
+  source            String           // e.g. "Web", "iOS", "Android", "Email", "Social"
+  rating            Int?             // rating (nullable)
+  feedback_text     String           // Raw feedback commentary
+  sentiment         String           // positive, negative, neutral
+  category          String           // Billing, App Bug, Delivery, Staff/Support, Other
+  ai_summary        String?          // Dynamic AI classification summary
+  enrichment_status String           @default("PENDING") // e.g., "PENDING", "PROCESSED", "ENRICHED"
+  processed_at      DateTime         @default(now())
+  
+  // Relations
+  alerts            AlertLog[]
+  overrides         ManualOverride[]
+}
+
+model AuditLog {
+  id              String           @id @default(uuid())
+  action          String           // e.g., "CREATE_FEEDBACK", "RESOLVE_ALERT", "APPLY_OVERRIDE", "UPDATE_STATUS"
+  entityName      String           // e.g., "Feedback", "AlertLog", "ManualOverride"
+  entityId        String
+  performedBy     String           // e.g., "SYSTEM", "user@example.com"
+  details         String           // JSON stringified or text description of changes
+  createdAt       DateTime         @default(now())
+}
+
+model AlertLog {
+  id              String           @id @default(uuid())
+  triggerType     String           // e.g., "LOW_RATING", "NEGATIVE_SENTIMENT", "CRITICAL_KEYWORDS"
+  message         String
+  severity        String           // e.g., "INFO", "WARNING", "CRITICAL"
+  status          String           @default("UNRESOLVED") // e.g., "UNRESOLVED", "ACKNOWLEDGED", "RESOLVED"
+  resolvedAt      DateTime?
+  createdAt       DateTime         @default(now())
+  
+  // Relations
+  feedbackId      String
+  feedback        Feedback         @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+}
+
+model ManualOverride {
+  id              String           @id @default(uuid())
+  reason          String
+  field           String           // e.g., "category", "sentiment", "status"
+  originalValue   String
+  newValue        String
+  appliedBy       String           // e.g., "user@example.com", "admin@example.com"
+  createdAt       DateTime         @default(now())
+  
+  // Relations
+  feedbackId      String
+  feedback        Feedback         @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+}
